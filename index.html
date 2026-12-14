@@ -53,6 +53,15 @@ dl{margin:0}
 .entry{display:grid;grid-template-columns:minmax(100px, .85fr) minmax(0,1.15fr);gap:12px;padding:6px 12px;align-items:baseline}
 .entry:nth-child(even){background:var(--row-even)}
 .entry .ipa{font-size:.76em;font-weight:400;color:var(--muted);margin-left:7px;white-space:nowrap;letter-spacing:.01em;font-style:normal}
+.entry .spk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 6px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;vertical-align:-3px;opacity:.62;transition:opacity .16s ease,color .16s ease,background .16s ease,transform .16s ease}
+.entry .spk svg{width:15px;height:15px;display:block}
+.entry .spk:hover{opacity:1;color:var(--dt-color);background:rgba(255,255,255,.10);transform:scale(1.08)}
+.entry .spk:active{transform:scale(.92)}
+.entry .spk:focus-visible{outline:1px solid var(--accent);outline-offset:2px;opacity:1}
+.entry .spk.playing{opacity:1;color:var(--accent);background:rgba(232,205,147,.12);animation:spkPulse .85s ease-out infinite}
+@keyframes spkPulse{0%{transform:scale(1)}45%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (hover:none){.entry .spk{width:28px;height:28px;opacity:.86;vertical-align:-6px}.entry .spk svg{width:17px;height:17px}}
+@media (prefers-reduced-motion:reduce){.entry .spk.playing{animation:none}}
 dt{font:600 17px/1.35 Georgia,serif;color:var(--dt-color);overflow-wrap:anywhere;text-shadow:var(--dt-shadow)}
 dd{margin:0;line-height:1.45;overflow-wrap:anywhere;color:var(--dd-color)}
 .pos{font-size:11px;color:var(--pos);font-style:italic;font-weight:600;margin-left:6px;letter-spacing:.02em}
@@ -1049,6 +1058,7 @@ const IPA={
   "fortnight": "/ˈfɔːtnaɪt/",
   "foster": "/ˈfɒstə(r)/",
   "freak": "/friːk/",
+  "freedrivers": "/ˈfriːˌdraɪvəz/",
   "freeriders": "/ˈfriːraɪdəz/",
   "frostbite": "/ˈfrɒstbaɪt/",
   "furtively": "/ˈfɜːtɪvli/",
@@ -1151,6 +1161,7 @@ const IPA={
   "numb": "/nʌm/",
   "nursery": "/ˈnɜːsəri/",
   "oath": "/əʊθ/",
+  "oathbreaker": "/ˈəʊθˌbreɪkə(r)/",
   "observatory": "/əbˈzɜːvətri/",
   "onyx": "/ˈɒnɪks/",
   "ornate": "/ɔːˈneɪt/",
@@ -1186,6 +1197,7 @@ const IPA={
   "retainer": "/rɪˈteɪnə(r)/",
   "retainers": "/rɪˈteɪnəz/",
   "rider": "/ˈraɪdə(r)/",
+  "ringmail": "/ˈrɪŋmeɪl/",
   "rookery": "/ˈrʊkəri/",
   "ruby": "/ˈruːbi/",
   "rueful": "/ˈruːf(ə)l/",
@@ -1205,6 +1217,7 @@ const IPA={
   "sellswords": "/ˈselzɔːdz/",
   "sentinel": "/ˈsentɪn(ə)l/",
   "sentry": "/ˈsentri/",
+  "septon": "/ˈseptən/",
   "sepulchre": "/ˈsepəlkə(r)/",
   "shaggy": "/ˈʃæɡi/",
   "shard": "/ʃɑːd/",
@@ -1231,6 +1244,7 @@ const IPA={
   "solemn": "/ˈsɒləm/",
   "sparrow": "/ˈspærəʊ/",
   "spectator": "/spekˈteɪtə(r)/",
+  "spell-forged": "/ˈspelˌfɔːdʒd/",
   "splinter": "/ˈsplɪntə(r)/",
   "splintered": "/ˈsplɪntəd/",
   "squire": "/skwaɪə(r)/",
@@ -1283,6 +1297,7 @@ const IPA={
   "wardrobe": "/ˈwɔːdrəʊb/",
   "warhammer": "/ˈwɔːhæmə(r)/",
   "wary": "/ˈweəri/",
+  "weirwood": "/ˈwɪəwʊd/",
   "wench": "/wentʃ/",
   "whack": "/wæk/",
   "wheelhouse": "/ˈwiːlˌhaʊs/",
@@ -1410,7 +1425,7 @@ function render(){
       const entry=document.createElement('div');entry.className='entry';
       const meaning=element('dd',row.meaning);
       if(day==='整周')meaning.append(' ',element('small',row.day));
-      const dtNode=document.createElement('dt');const termTxt=element('span',row.term);termTxt.className='term-txt';dtNode.append(termTxt);if(row.ipa){const ip=element('span',row.ipa);ip.className='ipa';dtNode.append(ip);}if(row.pos){const pt=element('span',' '+row.pos);pt.className='pos';dtNode.append(pt);}entry.append(dtNode,meaning);
+      const dtNode=document.createElement('dt');const termTxt=element('span',row.term);termTxt.className='term-txt';dtNode.append(termTxt);if(row.ipa){const ip=element('span',row.ipa);ip.className='ipa';dtNode.append(ip);}if(row.pos){const pt=element('span',' '+row.pos);pt.className='pos';dtNode.append(pt);}if(row.term){dtNode.append(speakerBtn(row.term));}entry.append(dtNode,meaning);
       if(row.ex){
         const box=document.createElement('div');box.className='ex';
         const tag=element('span','示例');tag.className='ex-tag';
@@ -1423,6 +1438,59 @@ function render(){
     section.append(title,list);sections.append(section);
   }
   if(!visible.length)sections.append(element('p','没有匹配的词条，试试其他关键词。'));
+}
+const SPEAK_SRC='https://dict.youdao.com/dictvoice?audio=';
+let speakAudio=null, speakBtn=null;
+function speakerBtn(word){
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='spk';
+  btn.title='播放发音';btn.setAttribute('aria-label','播放 '+word+' 的发音');
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 9.4h2.9L12 5.9v12.2L7.5 14.6H4.6z" fill="currentColor"/><path d="M15.4 9.3a4 4 0 0 1 0 5.4M18 6.7a7.6 7.6 0 0 1 0 10.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  btn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();speakWord(word,btn);});
+  return btn;
+}
+function stopSpeak(){
+  if(speakAudio){try{speakAudio.pause();}catch(e){} }
+  speakAudio=null;
+  if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(e){}}
+  if(speakBtn){speakBtn.classList.remove('playing');speakBtn=null;}
+}
+function speakTTS(word){
+  if(!('speechSynthesis' in window))return false;
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-GB';utter.rate=.92;
+  const voices=window.speechSynthesis.getVoices()||[];
+  const uk=voices.filter(function(v){return /^en[-_]gb/i.test(v.lang);});
+  const pick=uk.find(function(v){return /Daniel|Serena|Kate|Google UK/i.test(v.name);})||uk[0];
+  if(pick)utter.voice=pick;
+  try{window.speechSynthesis.speak(utter);return true;}catch(e){return false;}
+}
+function speakWord(word,btn){
+  stopSpeak();
+  if(!word)return;
+  speakBtn=btn;btn.classList.add('playing');
+  let usedTTS=false, started=false;
+  const release=function(){btn.classList.remove('playing');if(speakBtn===btn)speakBtn=null;};
+  const toTTS=function(){
+    if(usedTTS){return;}usedTTS=true;
+    if(speakAudio){try{speakAudio.pause();}catch(e){}}
+    speakAudio=null;
+    if(speakTTS(word)){setTimeout(release,Math.max(900,word.length*130));}else{release();}
+  };
+  let audio=null;
+  try{audio=new Audio(SPEAK_SRC+encodeURIComponent(word)+'&type=1');}catch(e){toTTS();return;}
+  speakAudio=audio;audio.preload='auto';
+  const timer=setTimeout(toTTS,2200);
+  audio.addEventListener('canplay',function(){
+    clearTimeout(timer);
+    if(usedTTS||started)return;
+    started=true;
+    const p=audio.play();
+    if(p&&p.catch)p.catch(toTTS);
+  },{once:true});
+  audio.addEventListener('ended',release,{once:true});
+  audio.addEventListener('error',function(){clearTimeout(timer);toTTS();},{once:true});
+  audio.load();
 }
 function csvCell(value){
   const text=value===null||value===undefined?'':String(value);
