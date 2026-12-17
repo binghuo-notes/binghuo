@@ -368,6 +368,17 @@ html.draw-open{overflow:hidden}
 .dcard-star:active{transform:scale(.94)}
 .dcard-star.on{color:#ffd97a;border-color:#ffd97a;background:color-mix(in srgb,#ffd97a 16%,transparent);box-shadow:0 0 12px -2px rgba(255,217,122,.55);text-shadow:0 0 10px rgba(255,217,122,.6)}
 .dcard-star:focus-visible{outline:2px solid var(--folio-gold);outline-offset:2px}
+.entry .entry-star{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 5px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:14px;line-height:1;cursor:pointer;vertical-align:-4px;opacity:.46;transition:color .16s,opacity .16s,transform .16s}
+.entry .entry-star:hover{opacity:1;color:var(--folio-gold,#e8cd93);transform:scale(1.12)}
+.entry .entry-star.on{opacity:1;color:#ffd97a;text-shadow:0 0 8px rgba(255,217,122,.55)}
+.entry .entry-star:focus-visible{outline:1px solid var(--accent);outline-offset:2px;opacity:1}
+@media(max-width:520px){.entry .entry-star{width:28px;height:28px;font-size:16px;vertical-align:-7px}.draw-scope{padding:2px}.draw-scope-btn{padding:6px 9px;font-size:11px}}
+.draw-scope{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid color-mix(in srgb,var(--folio-gold) 34%,transparent);border-radius:999px;background:color-mix(in srgb,#000 18%,transparent)}
+.draw-scope-btn{appearance:none;border:0;background:transparent;color:var(--folio-muted);font:inherit;font-size:11.5px;letter-spacing:.02em;padding:7px 12px;border-radius:999px;cursor:pointer;transition:color .16s,background .16s,box-shadow .16s}
+.draw-scope-btn:hover{color:var(--folio-gold)}
+.draw-scope-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--folio-gold) 20%,transparent);color:#ffe6a8;box-shadow:0 0 10px -4px rgba(255,217,122,.6)}
+.draw-scope-btn:focus-visible{outline:1px solid var(--folio-gold);outline-offset:1px}
+.draw-scope-btn b{font-weight:600;opacity:.85;margin-left:2px}
 .dcard-week{right:52px}
 .draw-star-pool{appearance:none;border:1px solid color-mix(in srgb,var(--folio-gold) 34%,transparent);background:transparent;color:var(--folio-muted);font:inherit;font-size:12.5px;letter-spacing:.08em;padding:7px 16px;border-radius:999px;cursor:pointer;transition:color .16s,border-color .16s,background .16s,transform .16s}
 .draw-star-pool:hover{color:var(--folio-gold);border-color:var(--folio-gold)}
@@ -467,7 +478,7 @@ var SKIN_KEY = "binghuo.skin";
 <section class="draw-panel" role="dialog" aria-modal="true" aria-labelledby="drawTitle" aria-describedby="drawSub">
 <div class="draw-head"><h2 id="drawTitle">背单词</h2><p class="draw-sub" id="drawSub">随机抽取 4 个词条，点击卡片翻面</p><button class="draw-close" id="drawClose" type="button" aria-label="关闭背单词">&times;</button></div>
 <div class="draw-grid" id="drawGrid"></div>
-<div class="draw-foot"><button class="draw-next" id="drawNext" type="button">换一批</button><button class="draw-star-pool" id="drawStarPool" type="button" aria-pressed="false" title="只从收藏里抽">&#9733; 收藏 0</button><span class="draw-tip" id="drawTip" aria-live="polite"></span></div>
+<div class="draw-foot"><button class="draw-next" id="drawNext" type="button">换一批</button><span class="draw-scope" role="group" aria-label="抽卡范围"><button class="draw-scope-btn" id="scopeAll" type="button" data-scope="all" aria-pressed="true">所有单词</button><button class="draw-scope-btn" id="scopeStar" type="button" data-scope="star" aria-pressed="false" title="只从已收藏的单词里抽">收藏单词 <b id="scopeStarNum">0</b></button></span><span class="draw-tip" id="drawTip" aria-live="polite"></span></div>
 </section>
 </div>
 
@@ -1639,7 +1650,7 @@ function render(){
       const entry=document.createElement('div');entry.className='entry';
       const meaning=element('dd',row.meaning);
       if(day==='整周')meaning.append(' ',element('small',row.day));
-      const dtNode=document.createElement('dt');const termTxt=element('span',row.term);termTxt.className='term-txt';dtNode.append(termTxt);if(row.ipa){const ip=element('span',row.ipa);ip.className='ipa';dtNode.append(ip);}if(row.pos){const pt=element('span',' '+row.pos);pt.className='pos';dtNode.append(pt);}if(row.term){dtNode.append(speakerBtn(row.term));}entry.append(dtNode,meaning);
+      const dtNode=document.createElement('dt');const termTxt=element('span',row.term);termTxt.className='term-txt';dtNode.append(termTxt);if(row.ipa){const ip=element('span',row.ipa);ip.className='ipa';dtNode.append(ip);}if(row.pos){const pt=element('span',' '+row.pos);pt.className='pos';dtNode.append(pt);}if(row.term){dtNode.append(speakerBtn(row.term));}if(row.type==='生词'&&row.term){const es=entryStar(row.term);if(es)dtNode.append(es);}entry.append(dtNode,meaning);
       if(row.ex){
         const box=document.createElement('div');box.className='ex';
         const tag=element('span','示例');tag.className='ex-tag';
@@ -1655,6 +1666,23 @@ function render(){
 }
 const SPEAK_SRC='https://dict.youdao.com/dictvoice?audio=';
 let speakAudio=null, speakBtn=null;
+function entryStar(term){
+  const api=window.__bhStar;if(!api)return null;
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='entry-star';
+  const sync=function(){
+    const on=api.has(term);
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',String(on));
+    btn.innerHTML=on?'&#9733;':'&#9734;';
+    btn.title=on?'取消收藏':'加入收藏';
+    btn.setAttribute('aria-label',(on?'取消收藏 ':'收藏 ')+term);
+  };
+  sync();
+  btn.dataset.term=term;btn._starSync=sync;
+  btn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();api.toggle(term);sync();});
+  return btn;
+}
 function speakerBtn(word){
   const btn=document.createElement('button');
   btn.type='button';btn.className='spk';
@@ -1821,11 +1849,13 @@ byId('sections').addEventListener('click',function(event){
   const BATCH=4;
   const mask=byId('drawMask'), grid=byId('drawGrid'), tip=byId('drawTip'), sub=byId('drawSub'),
         opener=byId('drawBtn'), nextBtn=byId('drawNext'), closeBtn=byId('drawClose'),
-        starPoolBtn=byId('drawStarPool');
+        scopeBtns=Array.from(document.querySelectorAll('.draw-scope-btn')), scopeStarBtn=byId('scopeStar'), scopeStarNum=byId('scopeStarNum');
   if(!mask||!grid||!opener)return;
   let lastBatch=[];
   const STAR_KEY='binghuo.star';
-  let onlyStar=false;
+  const SCOPE_KEY='binghuo.scope';
+  let scope=(function(){try{return localStorage.getItem(SCOPE_KEY)==='star'?'star':'all';}catch(e){return 'all';}})();
+  let onlyStar=(scope==='star');
   const stars=(function(){
     const set=new Set();
     try{(JSON.parse(localStorage.getItem(STAR_KEY)||'[]')||[]).forEach(function(k){if(k)set.add(String(k));});}catch(e){}
@@ -1839,11 +1869,15 @@ byId('sections').addEventListener('click',function(event){
     saveStars();syncStarBtn();return stars.has(key);
   }
   function syncStarBtn(){
-    if(!starPoolBtn)return;
-    starPoolBtn.innerHTML=(onlyStar?'&#9733; 只抽收藏 ':'&#9733; 收藏 ')+stars.size;
-    starPoolBtn.setAttribute('aria-pressed',String(onlyStar));
-    starPoolBtn.classList.toggle('on',onlyStar);
-    starPoolBtn.title=onlyStar?'当前只从收藏里抽 · 点此切回全部词库':'只从收藏里抽（已收藏 '+stars.size+' 个）';
+    onlyStar=(scope==='star');
+    scopeBtns.forEach(function(b){
+      const on=b.dataset.scope===scope;
+      b.setAttribute('aria-pressed',String(on));
+      b.classList.toggle('on',on);
+    });
+    if(scopeStarNum)scopeStarNum.textContent=stars.size;
+    if(scopeStarBtn)scopeStarBtn.title=stars.size?('只从已收藏的 '+stars.size+' 个单词里抽'):'还没有收藏的单词，先在词库里点 ☆';
+    try{localStorage.setItem(SCOPE_KEY,scope);}catch(e){}
   }
   function vocab(){
     const seen=Object.create(null), list=[];
@@ -1942,16 +1976,16 @@ byId('sections').addEventListener('click',function(event){
     picked.forEach(function(row){grid.append(buildCard(row));});
     syncStarBtn();
     if(!picked.length){
-      const empty=element('p','收藏夹是空的 · 先把想记住的单词点亮右上角的 ★\uFF0C再回来抽');
+      const empty=element('p','还没有收藏的单词 · 在词库里点词条旁的 ☆ 再回来抽');
       empty.className='draw-empty';
       grid.append(empty);
-      if(sub)sub.textContent='只抽收藏 · 暂无收藏';
+      if(sub)sub.textContent='仅抽收藏单词 · 暂无收藏';
       if(tip)tip.textContent='';
       return;
     }
     if(sub)sub.textContent=onlyStar
-      ? '只从收藏抽 '+picked.length+' 个 · 收藏共 '+total+' 词 · 点击翻面'
-      : '随机 '+Math.min(BATCH,total)+' 个 · 点击卡片翻面看释义 · 词库 '+total+' 词';
+      ? '仅抽收藏单词 '+picked.length+' 个 · 收藏共 '+total+' 词 · 点击翻面'
+      : '所有单词随机 '+Math.min(BATCH,total)+' 个 · 点击卡片翻面 · 共 '+total+' 词';
     if(tip)tip.textContent=onlyStar
       ? (total<BATCH?'收藏词条不足 4 个':'')
       : (total<BATCH?'词库词条不足 4 个':(announce?'已换一批 · 词库共 '+total+' 词':''));
@@ -1965,6 +1999,7 @@ byId('sections').addEventListener('click',function(event){
     if(first)first.focus({preventScroll:true});
   }
   function close(){
+    if(window.__bhStar&&window.__bhStar.refreshList)window.__bhStar.refreshList();
     mask.hidden=true;
     document.documentElement.classList.remove('draw-open');
     opener.setAttribute('aria-expanded','false');
@@ -1973,9 +2008,25 @@ byId('sections').addEventListener('click',function(event){
   opener.addEventListener('click',open);
   if(closeBtn)closeBtn.addEventListener('click',close);
   if(nextBtn)nextBtn.addEventListener('click',function(){paint(true);});
-  if(starPoolBtn)starPoolBtn.addEventListener('click',function(){
-    onlyStar=!onlyStar;lastBatch=[];syncStarBtn();paint(true);
+  scopeBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      const next=b.dataset.scope;
+      if(next===scope)return;
+      if(next==='star'&&!stars.size){
+        if(tip)tip.textContent='还没有收藏的单词 · 先在词库里点词条旁的 ☆ 收藏';
+        return;
+      }
+      scope=next;lastBatch=[];syncStarBtn();
+      if(mask.hidden)return;
+      paint(true);
+    });
   });
+  window.__bhStar={
+    has:function(k){return stars.has(String(k||'').trim().toLowerCase());},
+    refreshList:function(){document.querySelectorAll('.entry .entry-star').forEach(function(b){if(b._starSync)b._starSync();});},
+    toggle:function(k){const key=String(k||'').trim().toLowerCase();toggleStar(key);if(!stars.has(key)){lastBatch=lastBatch.filter(function(x){return x!==key;});}return stars.has(key);},
+    size:function(){return stars.size;}
+  };
   syncStarBtn();
   mask.addEventListener('click',function(ev){if(ev.target===mask)close();});
   document.addEventListener('keydown',function(ev){
