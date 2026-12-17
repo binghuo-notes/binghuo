@@ -1618,21 +1618,28 @@ function mark(nav,label){
 function currentRows(){
   const current=route(), week=current.week, day=current.day, q=byId('search').value.trim().toLowerCase();
   const weekEntries=entries.filter(row=>row.week===week);
-  const available=weekEntries.filter(row=>day==='整周'||row.day===day);
-  const visible=available.filter(row=>(!kind||row.type===kind)&&(row.term+' '+row.meaning+' '+(row.ex||'')).toLowerCase().includes(q));
-  return {week:week,day:day,q:q,available:available,visible:visible};
+  const viewRows=weekEntries.filter(row=>day==='整周'||row.day===day);
+  const scope=q?entries:viewRows;
+  const visible=scope.filter(row=>(!kind||row.type===kind)&&(!q||(row.term+' '+row.meaning+' '+(row.ex||'')).toLowerCase().includes(q)));
+  return {week:week,day:day,q:q,global:!!q,available:scope,visible:visible};
 }
 function render(){
-  const view=currentRows(), week=view.week, day=view.day, available=view.available, visible=view.visible;
-  byId('title').textContent=(day==='整周'?week+' · 全部':week+' · 第 '+dayNo(week,day)+' 天');
-  byId('count').textContent=visible.length===available.length?'共 '+available.length+' 条':visible.length+' / '+available.length+' 条';
+  const view=currentRows(), week=view.week, day=view.day, available=view.available, visible=view.visible, global=view.global;
+  byId('title').textContent=global
+    ?'全词库搜索 · “'+byId('search').value.trim()+'”'
+    :(day==='整周'?week+' · 全部':week+' · 第 '+dayNo(week,day)+' 天');
+  byId('count').textContent=global
+    ?'命中 '+visible.length+' 条 · 全词库 '+entries.length+' 条'
+    :(visible.length===available.length?'共 '+available.length+' 条':visible.length+' / '+available.length+' 条');
   byId('week').textContent=week;
   {const nums=daysOf(week).map(item=>Number(dayNo(week,item))).filter(n=>!isNaN(n)&&n>0);
    const lo=nums.length?Math.min(...nums):0, hi=nums.length?Math.max(...nums):0;
-   byId('progress').textContent=day==='整周'
+   byId('progress').textContent=global
+     ?('全 '+TOTAL_DAYS+' 天 · 全词库检索（不受当前周/天限制）')
+     :day==='整周'
      ?('全 '+TOTAL_DAYS+' 天 · 本周 Day '+lo+'–'+hi)
      :('全 '+TOTAL_DAYS+' 天 · 第 '+Number(dayNo(week,day))+' 天');}
-  document.title='冰火词汇手札 · '+week+(day==='整周'?'':' · '+day);
+  document.title='冰火词汇手札 · '+(global?'搜索 '+byId('search').value.trim():week+(day==='整周'?'':' · '+day));
   mark(byId('weeks'),week);
   if(paintedWeek!==week)paintDays(week);
   mark(byId('days'),day);
@@ -1649,7 +1656,7 @@ function render(){
     for(const row of matches){
       const entry=document.createElement('div');entry.className='entry';
       const meaning=element('dd',row.meaning);
-      if(day==='整周')meaning.append(' ',element('small',row.day));
+      if(day==='整周'||global)meaning.append(' ',element('small',global?(row.week+' · '+row.day):row.day));
       const dtNode=document.createElement('dt');const termTxt=element('span',row.term);termTxt.className='term-txt';dtNode.append(termTxt);if(row.ipa){const ip=element('span',row.ipa);ip.className='ipa';dtNode.append(ip);}if(row.pos){const pt=element('span',' '+row.pos);pt.className='pos';dtNode.append(pt);}if(row.term){dtNode.append(speakerBtn(row.term));}if(row.type==='生词'&&row.term){const es=entryStar(row.term);if(es)dtNode.append(es);}entry.append(dtNode,meaning);
       if(row.ex){
         const box=document.createElement('div');box.className='ex';
