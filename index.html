@@ -471,8 +471,8 @@ var SKIN_KEY = "binghuo.skin";
 <main><p class="note">周二开课 · 第一周 Day 1–6 · 第二周 Day 7–13 · 第三周 Day 14–20 · 此后每周 7 天 · 全课程 200 天</p>
 <div class="navrow"><span class="navlabel">周次</span><nav id="weeks" aria-label="按周次查看"></nav></div>
 <div class="navrow"><span class="navlabel">天数</span><nav id="days" aria-label="按阅读天数查看"></nav></div>
-<div class="tools"><div id="filters" role="group" aria-label="词条分类"></div><div id="practice" role="group" aria-label="练习模式"></div><input id="search" type="search" aria-label="搜索英文或中文" placeholder="搜索英文或中文释义"></div>
-<div class="summary"><h2 id="title"></h2><span id="count" class="sum" aria-live="polite"></span></div>
+<div class="tools"><div id="filters" role="group" aria-label="词条分类"></div><div id="practice" role="group" aria-label="练习模式"></div><input id="search" type="search" aria-label="搜索全词库（英文或中文）" placeholder="搜索全词库（英文或中文，不限当前周/天）"></div>
+<div class="summary"><h2 id="title"></h2><span id="count" class="sum" aria-live="polite"></span><span id="build" class="sum" title="网页版本，用于确认是否旧缓存"></span></div>
 <div id="sections"></div></main>
 <div class="draw-mask" id="drawMask" hidden>
 <section class="draw-panel" role="dialog" aria-modal="true" aria-labelledby="drawTitle" aria-describedby="drawSub">
@@ -1536,6 +1536,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
+const BUILD = 'v2026-12-17 · 全库搜索';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
@@ -1620,7 +1621,8 @@ function currentRows(){
   const weekEntries=entries.filter(row=>row.week===week);
   const viewRows=weekEntries.filter(row=>day==='整周'||row.day===day);
   const scope=q?entries:viewRows;
-  const visible=scope.filter(row=>(!kind||row.type===kind)&&(!q||(row.term+' '+row.meaning+' '+(row.ex||'')).toLowerCase().includes(q)));
+  const haystack=row=>(row.term+' '+row.meaning+' '+row.pos+' '+(row.ex||'')+' '+(row.excn||'')).toLowerCase();
+  const visible=scope.filter(row=>(!kind||row.type===kind)&&(!q||haystack(row).includes(q)));
   return {week:week,day:day,q:q,global:!!q,available:scope,visible:visible};
 }
 function render(){
@@ -1632,6 +1634,7 @@ function render(){
     ?'命中 '+visible.length+' 条 · 全词库 '+entries.length+' 条'
     :(visible.length===available.length?'共 '+available.length+' 条':visible.length+' / '+available.length+' 条');
   byId('week').textContent=week;
+  byId('build').textContent=BUILD;
   {const nums=daysOf(week).map(item=>Number(dayNo(week,item))).filter(n=>!isNaN(n)&&n>0);
    const lo=nums.length?Math.min(...nums):0, hi=nums.length?Math.max(...nums):0;
    byId('progress').textContent=global
