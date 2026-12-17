@@ -234,8 +234,6 @@ html.draw-open{overflow:hidden}
 .dcard-ex-en,.dcard-ex-cn{display:block;overflow:visible;-webkit-line-clamp:unset;line-clamp:unset;max-height:none;overflow-wrap:anywhere;word-break:normal}
 .dcard-ex-en{font:16px/1.8 Georgia,serif;color:var(--folio-ink);text-wrap:pretty}
 .dcard-ex-cn{margin-top:12px;font-size:13px;line-height:1.85;color:var(--folio-muted)}
-.dcard-return{align-self:flex-end;flex-shrink:0;margin-top:4px;padding:7px 12px;border:1px solid color-mix(in srgb,var(--folio-gold) 30%,transparent);border-radius:999px;background:#00000015;color:var(--folio-gold);font-size:11px;cursor:pointer}
-.dcard-return:hover{background:#ffffff0a}
 .dcard .spk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:auto;padding:0;border:1px solid #ffffff20;border-radius:50%;background:#ffffff08;color:var(--folio-gold);cursor:pointer;flex-shrink:0}
 .dcard .spk svg{width:15px;height:15px}
 .dcard .spk:hover,.dcard .spk.playing{background:#ffffff18;color:var(--folio-ink)}
@@ -1859,10 +1857,6 @@ byId('sections').addEventListener('click',function(event){
       if(row.excn){const cn=element('span',row.excn);cn.className='dcard-ex-cn';ex.append(cn);}
       back.append(ex);
     }
-    const returnBtn=element('button','↻ 翻回单词');
-    returnBtn.type='button';returnBtn.className='dcard-return';
-    returnBtn.addEventListener('click',function(ev){ev.stopPropagation();flip(false);});
-    back.append(returnBtn);
     inner.append(front,back);
     const key=keyOf(row);
     const star=element('button','\u2605');
@@ -1885,7 +1879,7 @@ byId('sections').addEventListener('click',function(event){
       wrap.setAttribute('aria-pressed',String(on));
     }
     wrap.addEventListener('click',function(ev){
-      if(ev.target.closest('.spk, .dcard-return, .dcard-star'))return;
+      if(ev.target.closest('.spk, .dcard-star'))return;
       const sel=window.getSelection();
       if(sel&&String(sel).trim())return;
       flip();
