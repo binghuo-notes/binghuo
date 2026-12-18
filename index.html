@@ -547,13 +547,13 @@ header h1{margin:0;font-size:var(--type-title);line-height:1.35;letter-spacing:.
 .navlabel{flex:0 0 43px;padding:0!important;font:400 var(--type-small)/1.5 var(--font-ui);letter-spacing:0}
 #weeks,#days{display:flex;flex:1;flex-wrap:wrap;gap:8px;min-width:0;margin:0}
 #weeks a,#days a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--control-height);padding:7px 14px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap;min-width:88px}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px;padding-bottom:16px}
-#filters,#practice,#fieldscope{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 10px;margin-top:12px;padding-bottom:12px}
+#filters,#practice,#fieldscope{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
 #filters button,#practice button,#fieldscope button{min-height:var(--control-height);padding:7px 10px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap}
-#practice,#fieldscope{position:relative;padding-left:14px}
+#practice,#fieldscope{position:relative;padding-left:12px}
 #practice::before,#fieldscope::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:18px;background:var(--rule);opacity:.75}
-#fieldscope{margin-left:auto}
-#search{flex:0 0 260px;width:260px;height:var(--control-height);padding:7px 11px;font:400 13px/1.5 var(--font-ui);letter-spacing:0;min-width:0}
+#fieldscope{margin-left:0}
+#search{flex:1 1 232px;width:auto;max-width:none;margin-left:auto;height:var(--control-height);padding:7px 11px;font:400 13px/1.5 var(--font-ui);letter-spacing:0;min-width:0}
 .summary,html.house-study .summary{align-items:center;gap:8px 12px;margin:16px 0 12px;padding:12px 0}
 .summary h2{margin:0;font:600 22px/1.4 var(--font-book);letter-spacing:.02em}
 .summary .sum{font-size:var(--type-small);line-height:1.5}
@@ -605,7 +605,7 @@ html.house-study .entry{margin:8px;padding:16px 24px 16px 51px}
 .dcard-return{min-height:32px;padding:6px 12px;font:500 var(--type-small)/1.5 var(--font-ui)}
 .draw-foot{margin-top:16px;padding-top:16px;gap:8px 12px;align-items:center}
 .draw-next{min-height:var(--control-height);padding:8px 22px;font:500 13px/1.5 var(--font-ui);letter-spacing:.04em}
-@media(max-width:1050px){.tools{gap:8px 12px}#fieldscope{margin-left:0}#search{order:9;flex:1 1 100%;width:100%;margin-left:0}}
+@media(max-width:1050px){.tools{gap:8px 10px}#fieldscope{margin-left:0}#search{order:9;flex:1 1 100%;width:100%;margin-left:0}}
 @media(max-width:600px){
 html{--type-title:22px;--control-height:36px}
 .bar{gap:12px;padding-block:14px;align-items:flex-start}
@@ -629,9 +629,9 @@ header h1{font-size:22px;line-height:1.35}
 #weeks,#days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1}
 #weeks a,#days a{min-width:0;min-height:var(--control-height);padding:7px 3px;font-size:11px;line-height:1.5;letter-spacing:0;white-space:nowrap}
 #days .day-week{display:none}
-.tools{gap:8px;margin-top:14px;padding-bottom:14px}
-#filters,#practice,#fieldscope{gap:6px}
-#filters button,#practice button,#fieldscope button{font-size:var(--type-small);min-height:var(--control-height);padding:7px 10px}
+.tools{gap:8px 6px;margin-top:12px;padding-bottom:12px}
+#filters,#practice,#fieldscope{gap:4px}
+#filters button,#practice button,#fieldscope button{font-size:var(--type-small);min-height:var(--control-height);padding:6px 9px}
 #search{font-size:13px;height:var(--control-height)}
 .summary,html.house-study .summary{padding:12px 0;margin:14px 0 12px;gap:6px 10px}
 .summary h2{font-size:20px;line-height:1.4}.summary .sum{font-size:var(--type-small)}
