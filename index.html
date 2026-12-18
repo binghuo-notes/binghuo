@@ -547,9 +547,10 @@ header h1{margin:0;font-size:var(--type-title);line-height:1.35;letter-spacing:.
 .navlabel{flex:0 0 43px;padding:0!important;font:400 var(--type-small)/1.5 var(--font-ui);letter-spacing:0}
 #weeks,#days{display:flex;flex:1;flex-wrap:wrap;gap:8px;min-width:0;margin:0}
 #weeks a,#days a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--control-height);padding:7px 14px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap;min-width:88px}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 260px;align-items:start;gap:12px;margin-top:16px;padding-bottom:16px}
-#filters,#practice{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
-#filters button,#practice button{min-height:var(--control-height);padding:7px 10px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto 260px;align-items:start;gap:12px;margin-top:16px;padding-bottom:16px}
+#filters,#practice,#fieldscope{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+#filters button,#practice button,#fieldscope button{min-height:var(--control-height);padding:7px 10px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap}
+#fieldscope .hint{flex-basis:100%;font-size:var(--type-caption);line-height:1.5;margin:2px 0 0}
 #practice .hint{flex-basis:100%;font-size:var(--type-caption);line-height:1.5;margin:2px 0 0}
 #search{width:100%;height:var(--control-height);padding:7px 11px;font:400 13px/1.5 var(--font-ui);letter-spacing:0;min-width:0}
 .summary,html.house-study .summary{align-items:center;gap:8px 12px;margin:16px 0 12px;padding:12px 0}
@@ -753,7 +754,7 @@ var SKIN_KEY = "binghuo.skin";
 <main><p class="note">周二开课 · 第一周 Day 1–6 · 第二周 Day 7–13 · 第三周 Day 14–20 · 此后每周 7 天 · 全课程 200 天</p>
 <div class="navrow"><span class="navlabel">周次</span><nav id="weeks" aria-label="按周次查看"></nav></div>
 <div class="navrow"><span class="navlabel">天数</span><nav id="days" aria-label="按阅读天数查看"></nav></div>
-<div class="tools"><div id="filters" role="group" aria-label="词条分类"></div><div id="practice" role="group" aria-label="练习模式"></div><input id="search" type="search" aria-label="搜索全词库（英文或中文）" placeholder="搜索全词库（英文或中文，不限当前周/天）"></div>
+<div class="tools"><div id="filters" role="group" aria-label="词条分类"></div><div id="practice" role="group" aria-label="练习模式"></div><div id="fieldscope" role="group" aria-label="搜索字段"></div><input id="search" type="search" aria-label="搜索全词库（英文或中文，不限当前周/天）" placeholder="搜索全词库（英文或中文，不限当前周/天）"></div>
 <div class="summary"><h2 id="title"></h2><span id="count" class="sum" aria-live="polite"></span><span id="build" class="sum" title="网页版本，用于确认是否旧缓存"></span></div>
 <div id="sections"></div></main>
 <div class="draw-mask" id="drawMask" hidden>
@@ -1833,7 +1834,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-18 · 四家族皮肤开放';
+const BUILD = 'v2026-12-18 · 搜索可按单词/例句';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
@@ -1915,13 +1916,29 @@ function mark(nav,label){
     if(link.textContent===label||link.dataset.day===label)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   }
 }
+/* ===== 搜索字段：单词 / 例句。两个都不选 = 单词与例句都参与筛选 ===== */
+var FIELD_KEY='binghuo.searchfields';
+var searchFields={term:false,example:false};
+try{var savedFields=JSON.parse(localStorage.getItem(FIELD_KEY)||'null');if(savedFields&&typeof savedFields==='object'){searchFields.term=!!savedFields.term;searchFields.example=!!savedFields.example;}}catch(e){}
+function fieldScopeAll(){return !searchFields.term&&!searchFields.example;}
+function searchHaystack(row){
+  var parts=[];
+  if(fieldScopeAll()||searchFields.term)parts.push(row.term||'',row.meaning||'',row.pos||'');
+  if(fieldScopeAll()||searchFields.example)parts.push(row.ex||'',row.excn||'');
+  return parts.join(' ').toLowerCase();
+}
+function paintFieldScope(){
+  var box=byId('fieldscope');
+  if(!box)return;
+  for(const btn of box.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(!!searchFields[btn.dataset.field]));
+  box.title=fieldScopeAll()?'未选字段：单词与例句都参与筛选':'仅按已选字段筛选';
+}
 function currentRows(){
   const current=route(), week=current.week, day=current.day, q=byId('search').value.trim().toLowerCase();
   const weekEntries=entries.filter(row=>row.week===week);
   const viewRows=weekEntries.filter(row=>day==='整周'||row.day===day);
   const scope=q?entries:viewRows;
-  const haystack=row=>(row.term+' '+row.meaning+' '+row.pos+' '+(row.ex||'')+' '+(row.excn||'')).toLowerCase();
-  const visible=scope.filter(row=>(!kind||row.type===kind)&&(!q||haystack(row).includes(q)));
+  const visible=scope.filter(row=>(!kind||row.type===kind)&&(!q||searchHaystack(row).includes(q)));
   return {week:week,day:day,q:q,global:!!q,available:scope,visible:visible};
 }
 function render(){
@@ -2144,6 +2161,26 @@ function paintPractice(){
   });
   const hint=element('span','点词条可临时查看');hint.className='hint';box.append(hint);
   paintPractice();
+})();
+/* ===== 搜索字段按钮：单词 / 例句（多选，全不选 = 全部字段） ===== */
+(function(){
+  const box=byId('fieldscope');
+  if(!box)return;
+  [['term','单词'],['example','例句']].forEach(function(pair){
+    const btn=element('button',pair[1]);
+    btn.type='button';
+    btn.dataset.field=pair[0];
+    btn.setAttribute('aria-label','按'+pair[1]+'筛选');
+    btn.onclick=function(){
+      searchFields[pair[0]]=!searchFields[pair[0]];
+      try{localStorage.setItem(FIELD_KEY,JSON.stringify(searchFields));}catch(e){}
+      paintFieldScope();
+      render();
+    };
+    box.append(btn);
+  });
+  const hint=element('span','不选则单词、例句一起搜');hint.className='hint';box.append(hint);
+  paintFieldScope();
 })();
 byId('sections').addEventListener('click',function(event){
   if(!practice.en&&!practice.cn)return;
