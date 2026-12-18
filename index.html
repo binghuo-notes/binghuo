@@ -547,12 +547,13 @@ header h1{margin:0;font-size:var(--type-title);line-height:1.35;letter-spacing:.
 .navlabel{flex:0 0 43px;padding:0!important;font:400 var(--type-small)/1.5 var(--font-ui);letter-spacing:0}
 #weeks,#days{display:flex;flex:1;flex-wrap:wrap;gap:8px;min-width:0;margin:0}
 #weeks a,#days a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--control-height);padding:7px 14px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap;min-width:88px}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto 260px;align-items:start;gap:12px;margin-top:16px;padding-bottom:16px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px;padding-bottom:16px}
 #filters,#practice,#fieldscope{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
 #filters button,#practice button,#fieldscope button{min-height:var(--control-height);padding:7px 10px;font:500 var(--type-small)/1.5 var(--font-ui);letter-spacing:0;white-space:nowrap}
-#fieldscope .hint{flex-basis:100%;font-size:var(--type-caption);line-height:1.5;margin:2px 0 0}
-#practice .hint{flex-basis:100%;font-size:var(--type-caption);line-height:1.5;margin:2px 0 0}
-#search{width:100%;height:var(--control-height);padding:7px 11px;font:400 13px/1.5 var(--font-ui);letter-spacing:0;min-width:0}
+#practice,#fieldscope{position:relative;padding-left:14px}
+#practice::before,#fieldscope::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:18px;background:var(--rule);opacity:.75}
+#fieldscope{margin-left:auto}
+#search{flex:0 0 260px;width:260px;height:var(--control-height);padding:7px 11px;font:400 13px/1.5 var(--font-ui);letter-spacing:0;min-width:0}
 .summary,html.house-study .summary{align-items:center;gap:8px 12px;margin:16px 0 12px;padding:12px 0}
 .summary h2{margin:0;font:600 22px/1.4 var(--font-book);letter-spacing:.02em}
 .summary .sum{font-size:var(--type-small);line-height:1.5}
@@ -604,7 +605,7 @@ html.house-study .entry{margin:8px;padding:16px 24px 16px 51px}
 .dcard-return{min-height:32px;padding:6px 12px;font:500 var(--type-small)/1.5 var(--font-ui)}
 .draw-foot{margin-top:16px;padding-top:16px;gap:8px 12px;align-items:center}
 .draw-next{min-height:var(--control-height);padding:8px 22px;font:500 13px/1.5 var(--font-ui);letter-spacing:.04em}
-@media(max-width:1050px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}#search{grid-column:1/-1}}
+@media(max-width:1050px){.tools{gap:8px 12px}#fieldscope{margin-left:0}#search{order:9;flex:1 1 100%;width:100%;margin-left:0}}
 @media(max-width:600px){
 html{--type-title:22px;--control-height:36px}
 .bar{gap:12px;padding-block:14px;align-items:flex-start}
@@ -628,11 +629,10 @@ header h1{font-size:22px;line-height:1.35}
 #weeks,#days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1}
 #weeks a,#days a{min-width:0;min-height:var(--control-height);padding:7px 3px;font-size:11px;line-height:1.5;letter-spacing:0;white-space:nowrap}
 #days .day-week{display:none}
-.tools{grid-template-columns:1fr;gap:10px;margin-top:14px;padding-bottom:14px}
-#filters,#practice{gap:6px}
-#filters button,#practice button{font-size:var(--type-small);min-height:var(--control-height);padding:7px 10px}
-#practice .hint{flex-basis:auto;margin:0 0 0 3px;font-size:var(--type-caption)}
-#search{grid-column:auto;font-size:13px;height:38px}
+.tools{gap:8px;margin-top:14px;padding-bottom:14px}
+#filters,#practice,#fieldscope{gap:6px}
+#filters button,#practice button,#fieldscope button{font-size:var(--type-small);min-height:var(--control-height);padding:7px 10px}
+#search{font-size:13px;height:var(--control-height)}
 .summary,html.house-study .summary{padding:12px 0;margin:14px 0 12px;gap:6px 10px}
 .summary h2{font-size:20px;line-height:1.4}.summary .sum{font-size:var(--type-small)}
 html.house-study .study-chapter{font-size:8px;line-height:1.5}
@@ -1834,7 +1834,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-18 · 搜索可按单词/例句';
+const BUILD = 'v2026-12-18 · 搜索字段与工具栏整理';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
@@ -2159,7 +2159,6 @@ function paintPractice(){
     };
     box.append(btn);
   });
-  const hint=element('span','点词条可临时查看');hint.className='hint';box.append(hint);
   paintPractice();
 })();
 /* ===== 搜索字段按钮：单词 / 例句（多选，全不选 = 全部字段） ===== */
@@ -2171,6 +2170,7 @@ function paintPractice(){
     btn.type='button';
     btn.dataset.field=pair[0];
     btn.setAttribute('aria-label','按'+pair[1]+'筛选');
+    btn.title=pair[0]==='term'?'单词：按词条、释义、词性筛选':'例句：按英文例句、中文译文筛选';
     btn.onclick=function(){
       searchFields[pair[0]]=!searchFields[pair[0]];
       try{localStorage.setItem(FIELD_KEY,JSON.stringify(searchFields));}catch(e){}
@@ -2179,7 +2179,6 @@ function paintPractice(){
     };
     box.append(btn);
   });
-  const hint=element('span','不选则单词、例句一起搜');hint.className='hint';box.append(hint);
   paintFieldScope();
 })();
 byId('sections').addEventListener('click',function(event){
