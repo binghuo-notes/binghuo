@@ -783,7 +783,7 @@ var SKIN_KEY = "binghuo.skin";
 
 <script>
 const source=[
-["生词","第一周","Day 1",`garron|加隆马；矮壮的驮马（守夜人坐骑）|n.|\n\nIt is hard to take orders from a man you laughed at in your cups, Will reflected as he sat shivering atop his garron.|向一个你曾在酒酣时嘲笑过的人俯首听命，实在难以咽下这口气——威尔坐在瘦马上瑟瑟发抖，心中暗自思忖。
+["生词","第一周","Day 1",`garron|加隆马；矮壮的驮马（守夜人坐骑）|n.|It is hard to take orders from a man you laughed at in your cups, Will reflected as he sat shivering atop his garron.|向一个你曾在酒酣时嘲笑过的人俯首听命，实在难以咽下这口气——威尔坐在瘦马上瑟瑟发抖，心中暗自思忖。
 destrier|战马；高大的军马|n.|Mounted on his huge black destrier, the knight towered above Will and Gared on their smaller garrons.|骑士跨坐在高大的黑色战马上，威压之势令骑着矮小驽马的威尔与加瑞德相形见绌。
 ringmail|环甲；锁子甲|n.|He wore black leather boots, black woolen pants, black moleskin gloves, and a fine supple coat of gleaming black ringmail over layers of black wool and boiled leather.|他足蹬黑皮靴，身着黑毛裤，手戴黑鼹皮手套，层层黑毛织物与熟皮之外，罩着一件光泽流转、柔韧合体的黑锁子甲。
 moleskin|鼹鼠皮（手套）|n.|He wore black leather boots, black woolen pants, black moleskin gloves, and a fine supple coat of gleaming black ringmail over layers of black wool and boiled leather.|他足蹬黑皮靴，身着黑毛裤，手戴黑鼹皮手套，层层黑毛织物与熟皮之外，罩着一件光泽流转、柔韧合体的黑锁子甲。
@@ -791,8 +791,8 @@ lean-to|单坡棚；倚靠岩石搭的简易棚屋|n.|They put up a lean-to agai
 ironwood|铁树；坚硬如铁的树|n.|“There’s one woman up an ironwood, half-hid in the branches.|有个人在铁树上，藏在枝叶间，隐约看得出是个女子。
 poacher|偷猎者|n.|Well, a poacher in truth.|说穿了，就是个偷猎的。
 sable|黑貂皮；黑貂皮斗篷|n.|His cloak was his crowning glory; sable, thick and black and soft as sin.|他的斗篷是其一身风华之最——黑貂皮，厚重、乌黑，软如罪孽。`],
-["词组","第一周","Day 1",`rise to the bait|上钩；中计（受激而回应）|phr.|\n\nGared did not rise to the bait.|加瑞德没有上钩。
-in his cups|喝醉了；酒酣之时（in one's cups）|phr.|\n\nIt is hard to take orders from a man you laughed at in your cups, Will reflected as he sat shivering atop his garron.|向一个你曾在酒酣时嘲笑过的人俯首听命，实在难以咽下这口气——威尔坐在瘦马上瑟瑟发抖，心中暗自思忖。
+["词组","第一周","Day 1",`rise to the bait|上钩；中计（受激而回应）|phr.|Gared did not rise to the bait.|加瑞德没有上钩。
+in his cups|喝醉了；酒酣之时（in one's cups）|phr.|It is hard to take orders from a man you laughed at in your cups, Will reflected as he sat shivering atop his garron.|向一个你曾在酒酣时嘲笑过的人俯首听命，实在难以咽下这口气——威尔坐在瘦马上瑟瑟发抖，心中暗自思忖。
 bowels turned to water|吓得尿裤子；极度恐惧（bowels turn to water）|phr.|The first time he had been sent beyond, all the old stories had come rushing back, and his bowels had turned to water.|他初次被派往长城之外时，所有那些古老的传说一齐涌上心头，吓得他肠肚冰凉、胆战心惊。
 hackles rise|汗毛倒竖；警觉发怒（hackles rise）|phr.|There was an edge to this darkness that made his hackles rise.|这黑暗中藏着一股凛冽之气，令他汗毛倒竖。
 hellbent for|不顾一切地奔向；拼命赶往|phr.|Will wanted nothing so much as to ride hellbent for the safety of the Wall, but that was not a feeling to share with your commander.|威尔一心只想纵马狂奔，逃回长城的安全地带，可这种心思，是万万不能与上司吐露的。`],
@@ -2327,7 +2327,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-21 · 全站释义例句统一、音标换新、朗读全词条可用';
+const BUILD = 'v2026-12-21 · 全站释义例句统一、音标换新、朗读全词条可用 · Day 1 例句错位已修';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
