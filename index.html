@@ -949,6 +949,29 @@ html .spell-panel .draw-head h2{font-size:26px;letter-spacing:.08em}
 html .spell-panel .draw-sub{margin:0 auto;max-width:480px}
 html .spell-settings{border-color:color-mix(in srgb,var(--spell-accent) 25%,var(--spell-border));background:color-mix(in srgb,var(--spell-accent) 5%,var(--spell-surface));margin-bottom:20px}
 html .spell-progress-wrap{margin:0 2px 18px}
+/* 拼写测试 · 等级系统 */
+.spell-rank{display:flex;align-items:center;gap:11px;margin:0 2px 16px;padding:9px 12px;border:1px solid var(--spell-border,rgba(0,0,0,.12));border-radius:10px;background:color-mix(in srgb,var(--spell-accent,#4a8) 5%,transparent)}
+.spell-rank-badge{--rank-tone:#c98a5b;flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:19px;line-height:1;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--rank-tone) 40%,transparent),color-mix(in srgb,var(--rank-tone) 10%,transparent) 72%);border:1px solid color-mix(in srgb,var(--rank-tone) 55%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--rank-tone) 9%,transparent)}
+.spell-rank-badge[data-tier="silver"]{--rank-tone:#a8b6c0}
+.spell-rank-badge[data-tier="gold"]{--rank-tone:#e0b64c}
+.spell-rank-badge[data-tier="violet"]{--rank-tone:#b48ce0}
+.spell-rank-badge[data-tier="legend"]{--rank-tone:#7fd9d2;animation:spellRankGlow 3.4s ease-in-out infinite}
+@keyframes spellRankGlow{0%,100%{box-shadow:0 0 0 3px rgba(127,217,210,.12),0 0 10px rgba(127,217,210,.26)}50%{box-shadow:0 0 0 4px rgba(127,217,210,.2),0 0 20px rgba(127,217,210,.5)}}
+.spell-rank-main{flex:1 1 auto;min-width:0}
+.spell-rank-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0}
+.spell-rank-name{font:600 13px/1.4 var(--font-ui,inherit);color:var(--ink,inherit);letter-spacing:.02em}
+.spell-rank-total{font:400 11px/1.4 var(--font-ui,inherit);color:var(--muted,#9eacb1)}
+.spell-rank-track{position:relative;margin:6px 0 0;height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink,#000) 9%,transparent);overflow:hidden}
+.spell-rank-fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--rank-tone,#c98a5b) 72%,transparent),var(--rank-tone,#c98a5b));transition:width .5s cubic-bezier(.22,.9,.28,1)}
+.spell-rank-next{margin:5px 0 0;font:400 11px/1.45 var(--font-ui,inherit);color:var(--muted,#9eacb1)}
+.spell-rank-badge.is-up{animation:spellRankUp .9s cubic-bezier(.24,1.2,.3,1)}
+@keyframes spellRankUp{0%{transform:scale(.72) rotate(-8deg)}45%{transform:scale(1.18) rotate(3deg)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+.spell-done-rank{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 15px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--spell-accent,#4a8) 24%,transparent);border-radius:9px;background:color-mix(in srgb,var(--spell-accent,#4a8) 7%,transparent)}
+.spell-done-rank.is-up{border-color:color-mix(in srgb,var(--rank-tone,#e0b64c) 58%,transparent);background:color-mix(in srgb,var(--rank-tone,#e0b64c) 13%,transparent)}
+.spell-done-rank-icon{font-size:18px;line-height:1}
+.spell-done-rank-text{font:500 12px/1.6 var(--font-ui,inherit);color:var(--ink,inherit)}
+@media (max-width:600px){.spell-rank{gap:9px;padding:8px 10px}.spell-rank-badge{width:34px;height:34px;font-size:17px}.spell-rank-name{font-size:12px}.spell-rank-next{font-size:10.5px}}
+
 html .spell-progress-fill{background:var(--spell-accent)}
 html .spell-panel .spell-q{display:flex;position:relative;align-items:center;justify-content:center;text-align:center;min-height:210px;padding:26px 26px 24px;border:1px solid color-mix(in srgb,var(--spell-accent) 28%,var(--spell-border));border-radius:18px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--spell-accent) 13%,transparent),transparent 70%),var(--spell-surface);box-shadow:inset 0 1px color-mix(in srgb,var(--spell-accent) 14%,transparent)}
 html .spell-panel .spell-q[hidden]{display:none}
@@ -1105,6 +1128,14 @@ var SKIN_KEY = "binghuo.skin";
     </div>
     </details>
     <div class="spell-progress-wrap"><div class="spell-progress-top"><span class="spell-progress-title">本轮进度</span><span class="spell-progress" id="spellProgress" aria-live="polite">第 1 / 10 题 · 正确 0 · 正确率 0%</span></div><div class="spell-progress-track" aria-hidden="true"><span class="spell-progress-fill" id="spellProgressFill"></span></div></div>
+    <div class="spell-rank" id="spellRank" title="等级按累计答对题数计算">
+      <span class="spell-rank-badge" id="spellRankIcon" data-tier="bronze" aria-hidden="true">&#129713;</span>
+      <div class="spell-rank-main">
+        <p class="spell-rank-line"><span class="spell-rank-name" id="spellRankName">Lv.1 侍从</span><span class="spell-rank-total" id="spellRankTotal">累计答对 0 题</span></p>
+        <div class="spell-rank-track" aria-hidden="true"><span class="spell-rank-fill" id="spellRankFill"></span></div>
+        <p class="spell-rank-next" id="spellRankNext">距 Lv.2 游骑兵 还差 10 题</p>
+      </div>
+    </div>
     <div id="spellStage">
       <div class="spell-q" id="spellQ">
         <span class="spell-mark" id="spellMark" aria-hidden="true"></span>
@@ -1121,6 +1152,7 @@ var SKIN_KEY = "binghuo.skin";
         <p class="spell-done-label">本轮成绩</p>
         <p class="spell-done-score"><strong id="spellDoneRate">0%</strong><span id="spellDoneDetail">答对 0 / 10 题</span></p>
         <p class="spell-done-note" id="spellDoneNote"></p>
+        <div class="spell-done-rank" id="spellDoneRank" hidden><span class="spell-done-rank-icon" id="spellDoneRankIcon" aria-hidden="true"></span><span class="spell-done-rank-text" id="spellDoneRankText"></span></div>
         <div class="spell-done-acts">
           <button class="spell-submit" type="button" id="spellDoneAgain">再来一轮</button>
           <button class="spell-chip" type="button" id="spellDoneReview">错题回顾</button>
@@ -3158,7 +3190,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-29';
+const BUILD = 'v2026-12-29b';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
@@ -3879,6 +3911,9 @@ byId('sections').addEventListener('click',function(event){
         drawMask=byId('drawMask'), quizMask=byId('quizMask'),
         qCard=byId('spellQ'), countBox=byId('spellCount'), countTip=byId('spellCountTip'),
         autoBtn=byId('spellAuto'),
+        rankBox=byId('spellRank'), rankIcon=byId('spellRankIcon'), rankNameEl=byId('spellRankName'),
+        rankTotalEl=byId('spellRankTotal'), rankFill=byId('spellRankFill'), rankNextEl=byId('spellRankNext'),
+        doneRank=byId('spellDoneRank'),
         doneView=byId('spellDone'), doneRate=byId('spellDoneRate'),
         doneDetail=byId('spellDoneDetail'), doneNote=byId('spellDoneNote'),
         doneAgain=byId('spellDoneAgain'), doneReview=byId('spellDoneReview'),
@@ -3902,6 +3937,66 @@ byId('sections').addEventListener('click',function(event){
   const WEEK_KEY='bhSpellWeek';
   const REDUCED=(function(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
   const SPELL_HOLD=REDUCED?360:900;
+  /* ===== 等级系统：按累计答对题数升级 ===== */
+  const RIGHT_KEY='bhSpellRight';
+  const RANKS=[
+    {lv:1,name:'侍从',en:'Squire',need:0,icon:'\u{1FAB6}',tier:'bronze'},
+    {lv:2,name:'游骑兵',en:'Ranger',need:10,icon:'\u{1F3F9}',tier:'bronze'},
+    {lv:3,name:'骑士',en:'Ser',need:25,icon:'\u2694\uFE0F',tier:'bronze'},
+    {lv:4,name:'学士',en:'Maester',need:50,icon:'\u{1F4DC}',tier:'silver'},
+    {lv:5,name:'守夜人',en:'Sworn Brother',need:80,icon:'\u2744\uFE0F',tier:'silver'},
+    {lv:6,name:'铁卫',en:'Kingsguard',need:120,icon:'\u{1F6E1}\uFE0F',tier:'silver'},
+    {lv:7,name:'北境领主',en:'Lord',need:175,icon:'\u{1F43A}',tier:'gold'},
+    {lv:8,name:'铁王座之王',en:'King',need:250,icon:'\u{1F451}',tier:'gold'},
+    {lv:9,name:'龙王',en:'Dragonlord',need:350,icon:'\u{1F409}',tier:'violet'},
+    {lv:10,name:'三眼乌鸦',en:'Three-Eyed Raven',need:500,icon:'\u{1F52E}',tier:'legend'}
+  ];
+  const TIER_TONE={bronze:'#c98a5b',silver:'#a8b6c0',gold:'#e0b64c',violet:'#b48ce0',legend:'#7fd9d2'};
+  let rightTotal=0, rankUpTo=null;
+  function loadRight(){
+    try{const n=parseInt(localStorage.getItem(RIGHT_KEY)||'0',10);rightTotal=(isFinite(n)&&n>0)?n:0;}catch(e){rightTotal=0;}
+  }
+  function saveRight(){try{localStorage.setItem(RIGHT_KEY,String(rightTotal));}catch(e){}}
+  function rankIndex(n){let idx=0;for(let i=0;i<RANKS.length;i++){if(n>=RANKS[i].need)idx=i;}return idx;}
+  function rankOf(n){return RANKS[rankIndex(n)];}
+  function paintRank(pop){
+    if(!rankBox)return;
+    const idx=rankIndex(rightTotal), cur=RANKS[idx], next=RANKS[idx+1]||null, tone=TIER_TONE[cur.tier]||TIER_TONE.bronze;
+    if(rankIcon){
+      rankIcon.textContent=cur.icon;
+      rankIcon.setAttribute('data-tier',cur.tier);
+      rankIcon.style.setProperty('--rank-tone',tone);
+      if(pop){rankIcon.classList.remove('is-up');void rankIcon.offsetWidth;rankIcon.classList.add('is-up');}
+    }
+    if(rankNameEl)rankNameEl.textContent='Lv.'+cur.lv+' '+cur.name;
+    if(rankTotalEl)rankTotalEl.textContent='累计答对 '+rightTotal+' 题';
+    if(rankNextEl)rankNextEl.textContent=next?('距 Lv.'+next.lv+' '+next.name+' 还差 '+(next.need-rightTotal)+' 题'):'已达最高等级 · 继续保持';
+    if(rankFill){
+      const base=cur.need, span=next?(next.need-cur.need):1;
+      const pct=next?Math.min(100,Math.max(0,(rightTotal-base)/span*100)):100;
+      rankFill.style.setProperty('--rank-tone',tone);
+      rankFill.style.width=pct.toFixed(1)+'%';
+    }
+    rankBox.title='等级按累计答对题数计算：\n'+RANKS.map(function(r){return 'Lv.'+r.lv+' '+r.name+'（'+r.en+'）· '+r.need+' 题';}).join('\n');
+  }
+  function paintDoneRank(){
+    if(!doneRank)return;
+    const cur=rankOf(rightTotal), next=RANKS[rankIndex(rightTotal)+1]||null;
+    const iconEl=doneRank.querySelector('.spell-done-rank-icon');
+    const textEl=doneRank.querySelector('.spell-done-rank-text');
+    doneRank.hidden=false;
+    if(rankUpTo){
+      doneRank.classList.add('is-up');
+      doneRank.style.setProperty('--rank-tone',TIER_TONE[rankUpTo.tier]||TIER_TONE.gold);
+      if(iconEl)iconEl.textContent=rankUpTo.icon;
+      if(textEl)textEl.textContent='晋升 Lv.'+rankUpTo.lv+' '+rankUpTo.name+' · 累计答对 '+rightTotal+' 题';
+    }else{
+      doneRank.classList.remove('is-up');
+      if(iconEl)iconEl.textContent=cur.icon;
+      if(textEl)textEl.textContent='当前 Lv.'+cur.lv+' '+cur.name+(next?(' · 再答对 '+(next.need-rightTotal)+' 题升到 Lv.'+next.lv+' '+next.name):' · 已达最高等级');
+    }
+  }
+
 
   let wrong={}, queue=[], cur=null, qNo=0, correct=0, answered=0,
       mode='all', state='ask', advTimer=null, inBook=false,
@@ -4234,7 +4329,7 @@ byId('sections').addEventListener('click',function(event){
     if(doneReview)doneReview.disabled=!wrongCount();
     if(doneView)doneView.hidden=false;
     if(progress)progress.textContent='本轮已答 '+answered+' 题 · 正确 '+correct+' · 正确率 '+rate+'%';
-    paintScope();syncBookBtn();
+    paintRank();paintDoneRank();paintScope();syncBookBtn();
   }
   let feedbackAudio=null;
   function playFeedback(ok){
@@ -4264,6 +4359,11 @@ byId('sections').addEventListener('click',function(event){
     if(given===norm(cur.term)){
       stopSpeak();playFeedback(true);
       correct+=1;state='ok';markCard('ok');
+      const rankBefore=rankIndex(rightTotal);
+      rightTotal+=1;saveRight();
+      const rankAfter=rankIndex(rightTotal);
+      if(rankAfter>rankBefore)rankUpTo=RANKS[rankAfter];
+      paintRank(rankAfter>rankBefore);
       const box=document.createElement('div');box.className='spell-res spell-res-ok';
       box.append(element('span','答对了'));
       const strong=element('strong',cur.term);box.append(strong);
@@ -4361,9 +4461,9 @@ byId('sections').addEventListener('click',function(event){
     if(!settled)setSubmit(state==='ask'?'ask':'next');
     if(inputEl&&!settled){try{inputEl.focus({preventScroll:true});}catch(e){}}
   }
-  function startRound(){queue=[];qNo=0;correct=0;answered=0;state='ask';settled=false;showQuestion();}
+  function startRound(){queue=[];qNo=0;correct=0;answered=0;state='ask';settled=false;rankUpTo=null;if(doneRank)doneRank.hidden=true;showQuestion();paintRank();}
   function open(){
-    loadWrong();loadWeek();
+    loadWrong();loadWeek();loadRight();
     if(weekSel&&weekOptions().indexOf(weekSel)<0)weekSel='';
     inBook=false;
     if(bookView)bookView.hidden=true;
