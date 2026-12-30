@@ -709,9 +709,9 @@ html.house-study .entry{margin:7px;padding:14px 20px 14px 47px;gap:7px}
 .spell-answer-ipa{color:var(--ink,#f6efe2);font:500 15px/1.45 var(--font-ui,inherit);letter-spacing:.01em}
 .spell-answer-pos{color:var(--pos,#cbb98d);font:500 var(--type-small,12px)/1.4 var(--font-ui,inherit)}
 .spell-answer-mean{margin:0 0 9px;color:var(--ink,#eee9df);font:500 var(--type-body,14px)/1.6 var(--font-ui,inherit)}
-.spell-ex{display:block;margin:0;padding:10px 12px;border-left:2px solid var(--ex-border,#b9a47b59);border-radius:0 10px 10px 0;background:var(--chip-bg,#ffffff05)}
-.spell-ex-en{display:block;color:var(--ex-en,#dcd6c8);font:400 var(--type-small,12px)/1.65 var(--font-book,inherit);letter-spacing:.01em}
-.spell-ex-cn{display:block;margin-top:4px;color:var(--ex-cn,#9eacb1);font:400 var(--type-small,12px)/1.65 var(--font-ui,inherit)}
+.spell-ex{display:block;margin:0;padding:11px 14px;border-left:3px solid var(--ex-border,#b9a47b59);border-radius:0 10px 10px 0;background:var(--chip-bg,#ffffff05)}
+.spell-ex-en{display:block;color:var(--ex-en,#dcd6c8);font:400 15px/1.72 var(--font-book,inherit);letter-spacing:.01em}
+.spell-ex-cn{display:block;margin-top:5px;color:var(--ex-cn,#9eacb1);font:400 13.5px/1.75 var(--font-ui,inherit)}
 .spell-next-hint{margin:10px 0 0;color:var(--muted,#9eacb1);font:400 11px/1.5 var(--font-ui,inherit)}
 .spell-empty{margin:0;padding:16px;border:1px dashed var(--rule,#b9a47b40);border-radius:14px;color:var(--muted,#9eacb1);font:400 var(--type-small,12px)/1.6 var(--font-ui,inherit);text-align:center}
 .spell-book-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--rule,#b9a47b26)}
@@ -978,11 +978,14 @@ html .spell-progress-wrap{margin:0 2px 18px}
 .spell-recap-item.is-ok{border-color:color-mix(in srgb,#7fd2a0 20%,var(--rule,#b9a47b26))}
 .spell-recap-given{margin:0 0 6px;color:var(--warn,#e27878);font:400 11px/1.5 var(--font-ui,inherit);word-break:break-all}
 .spell-recap-given em{font-style:normal;color:var(--muted,#9eacb1);margin-right:4px}
-.spell-recap-item .spell-ex{margin:7px 0 0;padding:8px 10px}
-.spell-recap-item .spell-answer-mean{margin:0 0 6px;font-size:12px}
+.spell-recap-item .spell-ex{margin:8px 0 0;padding:9px 11px}
+.spell-recap-item .spell-ex-en{font-size:14px;line-height:1.68}
+.spell-recap-item .spell-ex-cn{font-size:12.8px;line-height:1.7}
+.spell-recap-item .spell-answer-mean{margin:0 0 7px;font-size:13.5px}
 .spell-recap-item .spell-answer-head .spk{margin-left:auto;width:24px;height:24px}
 .spell-recap-acts .spell-chip[aria-pressed="true"]{border-color:var(--chip-on-border,#e5c68b88);background:var(--chip-on-bg,#ffffff14);color:var(--chip-on-color,#f1e4cb)}
 @media (max-width:600px){.spell-recap-acts .spell-chip{flex:1 1 auto}.spell-recap-item .spell-answer-term{font-size:15px}}
+@media (max-width:600px){.spell-ex-en{font-size:14.5px;line-height:1.7}.spell-ex-cn{font-size:13.2px;line-height:1.72}.spell-recap-item .spell-ex-en{font-size:13.6px}.spell-recap-item .spell-ex-cn{font-size:12.6px}}
 
 @media (max-width:600px){.spell-rank{gap:9px;padding:8px 10px}.spell-rank-badge{width:34px;height:34px;font-size:17px}.spell-rank-name{font-size:12px}.spell-rank-next{font-size:10.5px}}
 
@@ -3217,7 +3220,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-30b';
+const BUILD = 'v2026-12-30c';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
