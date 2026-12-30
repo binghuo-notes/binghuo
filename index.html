@@ -3217,7 +3217,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-30';
+const BUILD = 'v2026-12-30b';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
@@ -4028,7 +4028,7 @@ byId('sections').addEventListener('click',function(event){
   }
 
 
-  let roundLog=[], recapFilter='all', inRecap=false;
+  let roundLog=[], recapFilter='all', inRecap=false, roundGoal=10;
   let wrong={}, queue=[], cur=null, qNo=0, correct=0, answered=0,
       mode='all', state='ask', advTimer=null, inBook=false,
       goal=10, settled=false, autoOn=true, tipTimer=null, weekSel='';
@@ -4109,7 +4109,7 @@ byId('sections').addEventListener('click',function(event){
   }
   function lockHint(){
     if(!countTip)return;
-    countTip.textContent='本轮答题中，答满 '+goal+' 题结算后可切换题量';
+    countTip.textContent='本轮答题中，答满 '+(roundGoal||goal)+' 题结算后可切换题量';
     countTip.classList.add('is-warn');
     if(tipTimer)clearTimeout(tipTimer);
     tipTimer=setTimeout(function(){tipTimer=null;syncCountLock();},2200);
@@ -4122,9 +4122,15 @@ byId('sections').addEventListener('click',function(event){
         nodes[i].setAttribute('aria-pressed',String(n===goal));
       }
     }
-    if(countTip){countTip.classList.remove('is-warn');countTip.textContent='答满 '+goal+' 题自动结算本轮成绩';}
+    if(countTip){
+      countTip.classList.remove('is-warn');
+      if(mode==='wrong'){
+        const n=practiceWrongList().length;
+        countTip.textContent=n?('错题本共 '+n+' 个词 · 本轮按 '+Math.min(goal,n)+' 题结算'):'错题本暂无单词';
+      }else countTip.textContent='答满 '+goal+' 题自动结算本轮成绩';
+    }
   }
-  function roundLocked(){return answered>0&&!settled&&!inBook;}
+  function roundLocked(){return answered>0&&!settled&&!inBook&&mode!=='wrong';}
   function syncCountLock(){
     if(tipTimer){clearTimeout(tipTimer);tipTimer=null;}
     const locked=roundLocked();
@@ -4136,7 +4142,7 @@ byId('sections').addEventListener('click',function(event){
         else nodes[i].removeAttribute('aria-disabled');
       }
     }
-    if(locked&&countTip){paintCount();countTip.textContent='本轮答题中，答满 '+goal+' 题结算后可切换题量';countTip.classList.add('is-warn');}
+    if(locked&&countTip){paintCount();countTip.textContent='本轮答题中，答满 '+(roundGoal||goal)+' 题结算后可切换题量';countTip.classList.add('is-warn');}
     else paintCount();
   }
   function setGoal(n){
@@ -4239,14 +4245,17 @@ byId('sections').addEventListener('click',function(event){
   }
   function paintProgress(){
     const rate=answered?Math.round(correct/answered*100):0;
+    const target=roundGoal||goal;
     const progressFill=byId('spellProgressFill');
-    if(progressFill)progressFill.style.width=Math.min(100,answered/goal*100)+'%';
+    if(progressFill)progressFill.style.width=Math.min(100,answered/target*100)+'%';
     if(progress){
       progress.textContent=settled
         ?('本轮已答 '+answered+' 题 · 正确 '+correct+' · 正确率 '+rate+'%')
-        :('第 '+Math.min(Math.max(1,qNo),goal)+' / '+goal+' 题 · 正确 '+correct+' · 正确率 '+rate+'%');
+        :('第 '+Math.min(Math.max(1,qNo),target)+' / '+target+' 题 · 正确 '+correct+' · 正确率 '+rate+'%');
     }
-    if(sub)sub.textContent='只抽查单词，词组不参与；每轮 '+goal+' 题，答满自动结算成绩';
+    if(sub)sub.textContent=mode==='wrong'
+      ?('错题本重练 · 本轮按 '+target+' 题结算，答对即移出错题本')
+      :('只抽查单词，词组不参与；每轮 '+target+' 题，答满自动结算成绩');
     if(tip){
       if(mode==='wrong')tip.textContent='错题本重练 · 待练单词 '+practiceWrongList().length+' 个 · 答对即从错题本移出';
       else if(mode==='week'){
@@ -4312,7 +4321,10 @@ byId('sections').addEventListener('click',function(event){
     if(formEl)formEl.hidden=false;
     cur=nextRow();
     qNo+=1;state='ask';
-    if(!cur){emptyView();paintProgress();paintScope();syncBookBtn();return;}
+    if(!cur){
+      if(mode==='wrong'&&answered>0&&!settled){settle();return;}
+      emptyView();paintProgress();paintScope();syncBookBtn();return;
+    }
     if(meaningEl)meaningEl.textContent=cur.meaning||'（无中文释义）';
     if(meanIpaEl){
       const ipa=ipaText(cur.ipa);
@@ -4334,7 +4346,7 @@ byId('sections').addEventListener('click',function(event){
   function nextQuestion(){
     if(advTimer){clearTimeout(advTimer);advTimer=null;}
     if(inBook||settled)return;
-    if(answered>=goal&&cur){settle();return;}
+    if(answered>=(roundGoal||goal)&&cur){settle();return;}
     showQuestion();
   }
   function settle(){
@@ -4578,7 +4590,7 @@ byId('sections').addEventListener('click',function(event){
     if(!settled)setSubmit(state==='ask'?'ask':'next');
     if(inputEl&&!settled){try{inputEl.focus({preventScroll:true});}catch(e){}}
   }
-  function startRound(){queue=[];qNo=0;correct=0;answered=0;state='ask';settled=false;rankUpTo=null;roundLog=[];recapFilter='all';inRecap=false;if(recapView)recapView.hidden=true;if(recapListEl)recapListEl.replaceChildren();if(doneRank)doneRank.hidden=true;if(doneRecap)doneRecap.disabled=false;showQuestion();paintRank();}
+  function startRound(){queue=[];qNo=0;correct=0;answered=0;state='ask';settled=false;rankUpTo=null;roundGoal=(mode==='wrong')?Math.max(1,Math.min(goal,practiceWrongList().length)):goal;roundLog=[];recapFilter='all';inRecap=false;if(recapView)recapView.hidden=true;if(recapListEl)recapListEl.replaceChildren();if(doneRank)doneRank.hidden=true;if(doneRecap)doneRecap.disabled=false;showQuestion();paintRank();}
   function open(){
     loadWrong();loadWeek();loadRight();
     if(weekSel&&weekOptions().indexOf(weekSel)<0)weekSel='';
