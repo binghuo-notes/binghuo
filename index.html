@@ -985,6 +985,30 @@ html .spell-progress-wrap{margin:0 2px 18px}
 .spell-recap-item .spell-answer-head .spk{margin-left:auto;width:24px;height:24px}
 .spell-recap-acts .spell-chip[aria-pressed="true"]{border-color:var(--chip-on-border,#e5c68b88);background:var(--chip-on-bg,#ffffff14);color:var(--chip-on-color,#f1e4cb)}
 @media (max-width:600px){.spell-recap-acts .spell-chip{flex:1 1 auto}.spell-recap-item .spell-answer-term{font-size:15px}}
+/* 拼写测试 · 内容字号档位 */
+html .spell-panel[data-fs]{--fs-scale:1}
+html .spell-panel[data-fs="sm"]{--fs-scale:.88}
+html .spell-panel[data-fs="lg"]{--fs-scale:1.15}
+html .spell-panel[data-fs="xl"]{--fs-scale:1.3}
+html .spell-panel[data-fs] .spell-meaning{font-size:calc(clamp(22px,3.2vw,29px) * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-mean-ipa{font-size:calc(15px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-answer-term{font-size:calc(22px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-answer-ipa{font-size:calc(15px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-answer-mean{font-size:calc(14px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-ex-en{font-size:calc(15px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-ex-cn{font-size:calc(13.5px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-res-ok strong{font-size:calc(20px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-item-term{font-size:calc(15px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-item-ipa{font-size:calc(13px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-item-mean{font-size:calc(12px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-recap-item .spell-ex-en{font-size:calc(14px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-recap-item .spell-ex-cn{font-size:calc(12.8px * var(--fs-scale))}
+html .spell-panel[data-fs] .spell-recap-item .spell-answer-mean{font-size:calc(13.5px * var(--fs-scale))}
+.spell-font-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:-2px 0 14px}
+.spell-font-label{color:var(--muted,#9eacb1);font:400 10px/1.5 var(--font-ui,inherit);letter-spacing:.18em}
+html .spell-settings .spell-font-row{margin:0 15px;padding:0 0 16px;border-bottom:0}
+.spell-font .spell-seg{min-width:44px}
+
 @media (max-width:600px){.spell-ex-en{font-size:14.5px;line-height:1.7}.spell-ex-cn{font-size:13.2px;line-height:1.72}.spell-recap-item .spell-ex-en{font-size:13.6px}.spell-recap-item .spell-ex-cn{font-size:12.6px}}
 
 @media (max-width:600px){.spell-rank{gap:9px;padding:8px 10px}.spell-rank-badge{width:34px;height:34px;font-size:17px}.spell-rank-name{font-size:12px}.spell-rank-next{font-size:10.5px}}
@@ -1124,7 +1148,7 @@ var SKIN_KEY = "binghuo.skin";
       <p class="draw-sub" id="spellSub">看中文释义与音标提示，打字写出英文；回车提交，答错回车进入下一题</p>
       <button class="draw-close" id="spellClose" type="button" aria-label="关闭拼写测试">&#215;</button>
     </div>
-    <details class="spell-settings"><summary><span>练习设置</span><span class="spell-settings-hint">范围 · 题量 · 错题本</span></summary>
+    <details class="spell-settings"><summary><span>练习设置</span><span class="spell-settings-hint">范围 · 题量 · 字号 · 错题本</span></summary>
     <div class="spell-toolbar" id="spellScope">
       <button class="spell-chip" type="button" data-scope="all" aria-pressed="true">全部词条</button>
       <button class="spell-chip" type="button" data-scope="week" aria-pressed="false">指定周次</button>
@@ -1142,6 +1166,16 @@ var SKIN_KEY = "binghuo.skin";
         <button class="spell-seg" type="button" data-count="15" aria-pressed="false">15</button>
       </div>
       <span class="spell-count-tip" id="spellCountTip">答满 10 题自动结算本轮成绩</span>
+    </div>
+    <div class="spell-font-row">
+      <span class="spell-font-label">字号</span>
+      <div class="spell-count spell-font" id="spellFont" role="group" aria-label="内容字号大小">
+        <button class="spell-seg" type="button" data-fs="sm" aria-pressed="false">小</button>
+        <button class="spell-seg" type="button" data-fs="md" aria-pressed="true">标准</button>
+        <button class="spell-seg" type="button" data-fs="lg" aria-pressed="false">大</button>
+        <button class="spell-seg" type="button" data-fs="xl" aria-pressed="false">特大</button>
+      </div>
+      <span class="spell-count-tip" id="spellFontTip" aria-live="polite">单词、音标、释义与例句一起调整</span>
     </div>
     </details>
     <div class="spell-progress-wrap"><div class="spell-progress-top"><span class="spell-progress-title">本轮进度</span><span class="spell-progress" id="spellProgress" aria-live="polite">第 1 / 10 题 · 正确 0 · 正确率 0%</span></div><div class="spell-progress-track" aria-hidden="true"><span class="spell-progress-fill" id="spellProgressFill"></span></div></div>
@@ -3220,7 +3254,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-30c';
+const BUILD = 'v2026-12-30d';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
@@ -3941,6 +3975,7 @@ byId('sections').addEventListener('click',function(event){
         drawMask=byId('drawMask'), quizMask=byId('quizMask'),
         qCard=byId('spellQ'), countBox=byId('spellCount'), countTip=byId('spellCountTip'),
         autoBtn=byId('spellAuto'),
+        fontBox=byId('spellFont'), fontTip=byId('spellFontTip'), spellPanel=mask?mask.querySelector('.spell-panel'):null,
         rankBox=byId('spellRank'), rankIcon=byId('spellRankIcon'), rankNameEl=byId('spellRankName'),
         rankTotalEl=byId('spellRankTotal'), rankFill=byId('spellRankFill'), rankNextEl=byId('spellRankNext'),
         doneRank=byId('spellDoneRank'),
@@ -4036,6 +4071,28 @@ byId('sections').addEventListener('click',function(event){
       mode='all', state='ask', advTimer=null, inBook=false,
       goal=10, settled=false, autoOn=true, tipTimer=null, weekSel='';
 
+
+  const FONT_KEY='bhSpellFont', FONT_OPTS=['sm','md','lg','xl'], FONT_NAME={sm:'小',md:'标准',lg:'大',xl:'特大'};
+  let spellFs='md';
+  function loadFont(){try{const v=localStorage.getItem(FONT_KEY);if(FONT_OPTS.indexOf(v)>=0)spellFs=v;}catch(e){}}
+  function saveFont(){try{localStorage.setItem(FONT_KEY,spellFs);}catch(e){}}
+  function paintFont(){
+    if(spellPanel)spellPanel.setAttribute('data-fs',spellFs);
+    if(fontBox){
+      const nodes=fontBox.querySelectorAll('[data-fs]');
+      for(let i=0;i<nodes.length;i++){
+        nodes[i].setAttribute('aria-pressed',String(nodes[i].getAttribute('data-fs')===spellFs));
+      }
+    }
+    if(fontTip)fontTip.textContent='单词、音标、释义与例句一起调整 · 当前'+FONT_NAME[spellFs];
+    const hint=spellPanel?spellPanel.querySelector('.spell-settings-hint'):null;
+    if(hint)hint.textContent='范围 · 题量 · 字号（'+FONT_NAME[spellFs]+'） · 错题本';
+  }
+  function setFont(v){
+    if(FONT_OPTS.indexOf(v)<0)return;
+    if(v===spellFs)return;
+    spellFs=v;saveFont();paintFont();
+  }
   function loadGoal(){
     try{const g=parseInt(localStorage.getItem(COUNT_KEY),10);if(COUNT_OPTS.indexOf(g)>=0)goal=g;}catch(e){}
   }
@@ -4595,7 +4652,7 @@ byId('sections').addEventListener('click',function(event){
   }
   function startRound(){queue=[];qNo=0;correct=0;answered=0;state='ask';settled=false;rankUpTo=null;roundGoal=(mode==='wrong')?Math.max(1,Math.min(goal,practiceWrongList().length)):goal;roundLog=[];recapFilter='all';inRecap=false;if(recapView)recapView.hidden=true;if(recapListEl)recapListEl.replaceChildren();if(doneRank)doneRank.hidden=true;if(doneRecap)doneRecap.disabled=false;showQuestion();paintRank();}
   function open(){
-    loadWrong();loadWeek();loadRight();
+    loadWrong();loadWeek();loadRight();loadFont();paintFont();
     if(weekSel&&weekOptions().indexOf(weekSel)<0)weekSel='';
     inBook=false;
     if(bookView)bookView.hidden=true;
@@ -4654,6 +4711,12 @@ byId('sections').addEventListener('click',function(event){
     ev.preventDefault();
     setGoal(parseInt(btn.getAttribute('data-count'),10));
   });
+  if(fontBox)fontBox.addEventListener('click',function(ev){
+    const btn=ev.target.closest('[data-fs]');
+    if(!btn)return;
+    ev.preventDefault();
+    setFont(btn.getAttribute('data-fs'));
+  });
   if(autoBtn)autoBtn.addEventListener('click',function(ev){
     ev.preventDefault();
     setAuto(!autoOn);
@@ -4686,7 +4749,7 @@ byId('sections').addEventListener('click',function(event){
   document.addEventListener('keydown',function(ev){
     if(ev.key==='Escape'&&!mask.hidden){ev.stopPropagation();close();}
   });
-  loadWrong();loadGoal();loadAuto();paintCount();paintAuto();paintScope();syncBookBtn();paintProgress();
+  loadWrong();loadGoal();loadAuto();loadFont();paintCount();paintAuto();paintFont();paintScope();syncBookBtn();paintProgress();
 })();
 render();
 </script>
