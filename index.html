@@ -757,13 +757,13 @@ html:is([data-skin="linabell"],[data-skin="capybara"]) .spell-panel{--spell-ok-i
 html[data-skin="linabell"] .spell-panel{--spell-score-ink:#8f2b60}
 html[data-skin="capybara"] .spell-panel{--spell-score-ink:#74500a}
 /* 面板表面与皮肤一致：浅色/冰雪皮肤接管弹窗底色与正文色 */
-html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"]) .spell-panel{background:var(--page,#111c23);color:var(--ink,#eee9df);border-color:var(--panel-border,#a7b8bd38)}
+html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"],[data-skin="pumi"]) .spell-panel{background:var(--page,#111c23);color:var(--ink,#eee9df);border-color:var(--panel-border,#a7b8bd38)}
 html[data-skin="linabell"] .spell-panel{--muted:#5f4055;--spell-soft:#5f4055}
 html[data-skin="capybara"] .spell-panel{--muted:#6b5217;--spell-soft:#6b5217}
-html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"]) .spell-panel .draw-sub,
-html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"]) .spell-panel .draw-tip,
-html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"]) .spell-panel .draw-close{color:var(--spell-soft,var(--muted,#9eacb1))}
-html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"]) .spell-panel .draw-close:hover{background:var(--chip-bg,#ffffff0d);color:var(--ink,#fff)}
+html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"],[data-skin="pumi"]) .spell-panel .draw-sub,
+html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"],[data-skin="pumi"]) .spell-panel .draw-tip,
+html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"],[data-skin="pumi"]) .spell-panel .draw-close{color:var(--spell-soft,var(--muted,#9eacb1))}
+html:is([data-skin="ice"],[data-skin="linabell"],[data-skin="capybara"],[data-skin="pumi"]) .spell-panel .draw-close:hover{background:var(--chip-bg,#ffffff0d);color:var(--ink,#fff)}
 html[data-skin="ice"] .spell-panel{--spell-soft:#93afc0}
 /* 四大家族皮肤：卡片反向渐变，与面板形成层次 */
 html:is([data-skin="stark"],[data-skin="targaryen"],[data-skin="lannister"],[data-skin="baratheon"]) .spell-panel .spell-q,
@@ -3272,7 +3272,7 @@ const IPA={
 };
 const groups = {生词:'生词',词组:'词组与表达',语法:'语法与文体'};
 const TOTAL_DAYS = 200;
-const BUILD = 'v2026-12-31';
+const BUILD = 'v2026-12-31b';
 const weeks = [...new Set(source.map(record => record[1]))];
 const daysOf = week => [...new Set(source.filter(record => record[1]===week).map(record => record[2]))];
 const entries = source.flatMap(([type,week,day,lines]) => lines.split('\n').map(line => {
